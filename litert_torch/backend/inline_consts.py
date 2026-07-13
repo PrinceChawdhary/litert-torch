@@ -33,7 +33,10 @@ class InlineConstsContext(lowerings.context.LoweringContextPlugin):
   """The context object for inlining constants."""
 
   enable_resource_constants: bool = False
-  constant_cache: dict[int, ir.Attribute] = dataclasses.field(
+  constant_cache: dict[
+      tuple[str, tuple[int, ...], tuple[int, ...], int, int],
+      ir.Attribute
+      ] = dataclasses.field(
       default_factory=dict
   )
 
@@ -50,12 +53,15 @@ class InlineConstsContext(lowerings.context.LoweringContextPlugin):
     return lctx.get_plugin(cls)
 
 
-def _tensor_fingerprint(tensor: torch.Tensor) -> int:
+def _tensor_fingerprint(
+    tensor: torch.Tensor,
+) -> tuple[str, tuple[int, ...], tuple[int, ...], int, int]:
   return (
       str(tensor.device),
       tensor.shape,
       tensor.stride(),
       tensor.untyped_storage().data_ptr(),
+      tensor.storage_offset(),
   )
 
 
